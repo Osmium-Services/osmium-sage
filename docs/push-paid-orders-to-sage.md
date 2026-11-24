@@ -1,6 +1,7 @@
 ---
 title: Push paid orders to Sage
 tags: sage, accounting, invoice, orders, bookkeeping, oauth, push
+page: admin/settings/sage
 ---
 
 **Sage** connects your shop to your Sage account. A **Push to Sage** button on each paid order creates a sales invoice there. It creates a posted invoice.
