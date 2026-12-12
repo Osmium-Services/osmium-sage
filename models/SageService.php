@@ -259,10 +259,10 @@ class SageService
     {
         $response = $this->callApi(method: 'GET', path: 'ledger_accounts?visible_in=sales&items_per_page=200');
 
-        return \array_map(static fn(array $item): array => [
+        return \array_values(\array_map(static fn(array $item): array => [
             'id' => (string) $item['id'],
             'name' => (string) ($item['displayed_as'] ?? ''),
-        ], $response['$items'] ?? []);
+        ], $response['$items'] ?? []));
     }
 
     /**
@@ -274,11 +274,11 @@ class SageService
     {
         $response = $this->callApi(method: 'GET', path: 'tax_rates?attributes=name,percentage&items_per_page=200');
 
-        return \array_map(static fn(array $rate): array => [
+        return \array_values(\array_map(static fn(array $rate): array => [
             'id' => (string) $rate['id'],
             'name' => (string) ($rate['name'] ?? $rate['displayed_as'] ?? ''),
             'percentage' => (float) ($rate['percentage'] ?? 0),
-        ], $response['$items'] ?? []);
+        ], $response['$items'] ?? []));
     }
 
     /**
@@ -419,6 +419,7 @@ class SageService
         $hasBusiness = $businessId !== null;
         if ($hasBusiness) $headers[] = 'X-Business: ' . $businessId;
 
+        /** @var array<int, mixed> $options */
         $options = [
             CURLOPT_URL => self::API_URL . '/' . $path,
             CURLOPT_CUSTOMREQUEST => $method,

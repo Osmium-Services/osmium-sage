@@ -14,10 +14,10 @@ namespace Osmium\Services\Sage\Models;
  */
 class SageConfig
 {
-    private static ?object $config = null;
+    private static ?\stdClass $config = null;
     private static string $configPath = 'app/config/services/sage.json.php';
 
-    public static function get(): object
+    public static function get(): \stdClass
     {
         $configLoaded = self::$config !== null;
         if ($configLoaded) return self::$config;
@@ -28,7 +28,7 @@ class SageConfig
             return self::$config;
         }
 
-        $content = \file_get_contents(self::$configPath);
+        $content = \file_get_contents(self::$configPath) ?: '';
         $jsonStart = \strpos(haystack: $content, needle: '{');
 
         $noJsonFound = $jsonStart === false;
@@ -80,7 +80,7 @@ class SageConfig
         );
     }
 
-    private static function defaults(): object
+    private static function defaults(): \stdClass
     {
         return (object) [
             'clientId' => '',
