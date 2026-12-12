@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Osmium\Services\Sage\Controllers;
 
+use Osmium\Core\Library\Header;
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Services\Sage\Models\SageConfig;
 use Osmium\Services\Sage\Models\SageService;
@@ -67,7 +69,7 @@ class SageController extends AdminController
         $state = \bin2hex(\random_bytes(16));
         $_SESSION[self::STATE_SESSION_KEY] = $state;
 
-        $this->osmium->header->redirect(targetURL: $this->sage()->getAuthorizationUrl(state: $state));
+        $this->header()->redirect(targetURL: $this->sage()->getAuthorizationUrl(state: $state));
     }
 
     /**
@@ -204,7 +206,7 @@ class SageController extends AdminController
 
     private function sage(): SageService
     {
-        return SageConfig::buildService($this->osmium->dataSource);
+        return SageConfig::buildService($this->database());
     }
 
     private function suggestedRedirectUri(): string
@@ -218,5 +220,27 @@ class SageController extends AdminController
     {
         $_SESSION[self::FLASH_KEY] = ['type' => $type, 'text' => $text];
         $this->redirect('settings/sage/');
+    }
+
+    private function database(): OsmiumPDO
+    {
+        $database = $this->osmium->dataSource;
+        $isMissing = $database === null;
+        if ($isMissing) {
+            throw new \LogicException('Database is not available.');
+        }
+
+        return $database;
+    }
+
+    private function header(): Header
+    {
+        $header = $this->osmium->header;
+        $isMissing = $header === null;
+        if ($isMissing) {
+            throw new \LogicException('Header is not available.');
+        }
+
+        return $header;
     }
 }
