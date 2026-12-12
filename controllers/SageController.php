@@ -106,7 +106,7 @@ class SageController extends AdminController
     /**
      * Action endpoint - disconnect and test_connection.
      */
-    public function action()
+    public function action(): void
     {
         \header('Content-Type: application/json');
 
@@ -183,6 +183,8 @@ class SageController extends AdminController
     /**
      * The ledger accounts and tax rates for the settings dropdowns. A failure
      * (expired link, Sage down) shows as a message instead of breaking the page.
+     *
+     * @return array{ledgerAccounts: list<array{id: string, name: string}>, taxRates: list<array{id: string, name: string, percentage: float}>, error: string|null}
      */
     private function loadLookups(bool $connected): array
     {

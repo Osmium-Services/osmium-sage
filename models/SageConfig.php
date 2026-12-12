@@ -45,6 +45,7 @@ class SageConfig
         return self::$config;
     }
 
+    /** @param array<string, mixed> $values */
     public static function save(array $values): void
     {
         $dir = \dirname(self::$configPath);

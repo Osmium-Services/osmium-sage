@@ -73,6 +73,8 @@ class SageService
      *
      * A Sage user can have several businesses. The one whose name matches
      * "Allowed business" is used, otherwise the first one listed.
+     *
+     * @return array{businessId: string, businessName: string}
      */
     public function completeAuthorization(string $code): array
     {
@@ -97,6 +99,8 @@ class SageService
 
     /**
      * The currently connected business, or null if never connected.
+     *
+     * @return array<string, mixed>|null
      */
     public function getConnection(): ?array
     {
@@ -117,7 +121,7 @@ class SageService
     }
 
     /**
-     * @return array ['id', 'name'] of the business to connect to
+     * @return array{id: string, name: string} ['id', 'name'] of the business to connect to
      * @throws \Exception If the user has no businesses
      */
     private function chooseBusiness(string $accessToken): array
@@ -144,6 +148,7 @@ class SageService
      * refresh token also dies after 31 days unused.
      *
      * @throws \Exception If Sage has never been connected
+     * @return array<string, mixed>
      */
     private function ensureValidAccessToken(): array
     {
@@ -204,6 +209,9 @@ class SageService
     /**
      * Exchange a code or refresh token for a new access/refresh token pair.
      * Sage takes the client credentials in the form body, not a Basic header.
+     *
+     * @param array<string, mixed> $parameters
+     * @return array<string, mixed>
      */
     private function requestToken(array $parameters): array
     {
@@ -245,7 +253,7 @@ class SageService
     /**
      * Sales ledger accounts, for the settings dropdown.
      *
-     * @return array [['id', 'name'], ...]
+     * @return list<array{id: string, name: string}> [['id', 'name'], ...]
      */
     public function listSalesLedgerAccounts(): array
     {
@@ -260,7 +268,7 @@ class SageService
     /**
      * Tax rates, for the settings dropdown and for working out each line's tax.
      *
-     * @return array [['id', 'name', 'percentage'], ...]
+     * @return list<array{id: string, name: string, percentage: float}> [['id', 'name', 'percentage'], ...]
      */
     public function listTaxRates(): array
     {
@@ -301,8 +309,8 @@ class SageService
      * Create a sales invoice for a customer. It is created as UNPAID (posted),
      * not as a draft.
      *
-     * @param array $lineItems Each item: ['description', 'quantity', 'unitAmount']
-     * @return array ['invoiceId', 'invoiceNumber']
+     * @param list<array{description: mixed, quantity: int|float, unitAmount: float}> $lineItems Each item: ['description', 'quantity', 'unitAmount']
+     * @return array{invoiceId: string, invoiceNumber: mixed} ['invoiceId', 'invoiceNumber']
      */
     public function createInvoice(
         string $customerId,
@@ -346,6 +354,8 @@ class SageService
 
     /**
      * Confirm the connection still works by fetching the user's businesses.
+     *
+     * @return array{success: bool, message: string, business?: string}
      */
     public function testConnection(): array
     {
@@ -374,6 +384,8 @@ class SageService
      * the access token first if it's about to expire.
      *
      * @throws \Exception On curl failure, malformed JSON, or an API error
+     * @param array<string, mixed>|null $body
+     * @return array<string, mixed>
      */
     private function callApi(string $method, string $path, ?array $body = null): array
     {
@@ -388,6 +400,10 @@ class SageService
         );
     }
 
+    /**
+     * @param array<string, mixed>|null $body
+     * @return array<string, mixed>
+     */
     private function request(
         string $method,
         string $path,
@@ -444,6 +460,8 @@ class SageService
     /**
      * Sage reports failures as a list of objects with $severity, $dataCode,
      * $message and $source.
+     *
+     * @param array<mixed> $decoded
      */
     private function extractErrorMessage(array $decoded): ?string
     {
